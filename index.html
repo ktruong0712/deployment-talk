@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reel Talk — Movie Blog</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #f5f5f2;
+      --surface: #ffffff;
+      --border:  #e0e0da;
+      --text:    #1a1a1f;
+      --muted:   #70707a;
+      --accent:  #c85a28;
+      --radius:  8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245,245,242,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+    }
+
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: #eeeae4;
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 2rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-inner {
+      max-width: 760px;
+      width: 100%;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 3px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-meta span { margin-right: 1rem; }
+
+    .stars { color: #c89030; letter-spacing: 0.04em; }
+
+    .hero-excerpt {
+      color: #484850;
+      font-size: 0.97rem;
+      line-height: 1.78;
+      max-width: 600px;
+      margin-top: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.4rem;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h2 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .section-header .line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Card grid ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    /* Thin colored accent bar at top of each card */
+    .card-accent {
+      height: 5px;
+    }
+
+    .a-amber  { background: #c07828; }
+    .a-purple { background: #7038b8; }
+    .a-blue   { background: #2868b0; }
+    .a-red    { background: #b82828; }
+    .a-teal   { background: #208888; }
+    .a-gold   { background: #907830; }
+    .a-indigo { background: #484898; }
+    .a-olive  { background: #507040; }
+    .a-rust   { background: #984838; }
+
+    .card-body { padding: 1.2rem 1.3rem 1.4rem; }
+
+    .card-genres {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .genre-tag {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.5rem;
+      border-radius: 3px;
+      background: #ececea;
+      color: var(--muted);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.2rem;
+      color: var(--text);
+    }
+
+    .card-director {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .card-excerpt {
+      font-size: 0.84rem;
+      color: #505058;
+      line-height: 1.68;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-footer .stars { font-size: 0.78rem; }
+
+    .score {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .card-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 0 3rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero { padding: 2.5rem 1.25rem; }
+      main { padding: 2rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">Reel <span>Talk</span></div>
+    <div class="nav-links">
+      <a href="#">Reviews</a>
+      <a href="#">Top Lists</a>
+      <a href="#">Directors</a>
+      <a href="#">About</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="hero-tag">Featured Review</span>
+      <h1 class="hero-title">Dune: Part Two</h1>
+      <p class="hero-meta">
+        <span>2024</span>
+        <span>Dir. Denis Villeneuve</span>
+        <span>Sci-Fi · Epic</span>
+      </p>
+      <div><span class="stars">★★★★★</span></div>
+      <p class="hero-excerpt">
+        Villeneuve delivers one of the most visually stunning spectacles in recent cinema.
+        Where Part One was a careful world-building exercise, Part Two is a full-throttle
+        reckoning — messianic myth, political manipulation, and desert warfare collide
+        in a film that trusts its audience to feel the weight of every choice.
+      </p>
+      <button class="btn">Read Full Review</button>
+    </div>
+  </section>
+
+  <main>
+
+    <div class="section-header">
+      <h2>Recent Reviews</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-accent a-amber"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Drama</span>
+            <span class="genre-tag">Historical</span>
+          </div>
+          <div class="card-title">Oppenheimer</div>
+          <div class="card-director">Dir. Christopher Nolan · 2023</div>
+          <p class="card-excerpt">
+            A haunting three-hour portrait of scientific triumph and moral catastrophe.
+            Nolan fractures time to mirror Oppenheimer's fractured conscience, and Cillian Murphy
+            carries it all with devastating restraint.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★★</span>
+            <span class="score">9.2</span>
+            <span class="card-date">Jul 21, 2023</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent a-purple"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Sci-Fi</span>
+            <span class="genre-tag">Comedy</span>
+          </div>
+          <div class="card-title">Everything Everywhere All at Once</div>
+          <div class="card-director">Dir. Daniels · 2022</div>
+          <p class="card-excerpt">
+            Chaotic, maximalist, and unexpectedly moving. An everything-bagel of a film
+            that smuggles a tender mother-daughter story inside a multiverse action comedy
+            about googly eyes and the meaning of existence.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★★</span>
+            <span class="score">9.0</span>
+            <span class="card-date">Mar 25, 2022</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent a-blue"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Romance</span>
+            <span class="genre-tag">Drama</span>
+          </div>
+          <div class="card-title">Past Lives</div>
+          <div class="card-director">Dir. Celine Song · 2023</div>
+          <p class="card-excerpt">
+            One of the quietest and most devastating films in years. Song's debut is built
+            from silences and glances — a meditation on the lives we don't live and the
+            people we almost became.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★½</span>
+            <span class="score">8.5</span>
+            <span class="card-date">Jun 2, 2023</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent a-red"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Horror</span>
+            <span class="genre-tag">Thriller</span>
+          </div>
+          <div class="card-title">Talk to Me</div>
+          <div class="card-director">Dir. Danny &amp; Michael Philippou · 2023</div>
+          <p class="card-excerpt">
+            A genuinely unnerving debut from the RackaRacka duo. The ceramic hand is an
+            inspired horror device, and the film earns its scares by grounding them in
+            grief and the recklessness of teenage pain.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★</span>
+            <span class="score">7.8</span>
+            <span class="card-date">Aug 4, 2023</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent a-teal"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Sci-Fi</span>
+            <span class="genre-tag">Mystery</span>
+          </div>
+          <div class="card-title">Arrival</div>
+          <div class="card-director">Dir. Denis Villeneuve · 2016</div>
+          <p class="card-excerpt">
+            The rare sci-fi film that uses its premise to say something true about language,
+            loss, and how we experience time. Amy Adams gives a career-best performance in
+            a film that lingers long after the credits roll.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★★</span>
+            <span class="score">8.8</span>
+            <span class="card-date">Nov 11, 2016</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent a-gold"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Drama</span>
+            <span class="genre-tag">Fantasy</span>
+          </div>
+          <div class="card-title">Poor Things</div>
+          <div class="card-director">Dir. Yorgos Lanthimos · 2023</div>
+          <p class="card-excerpt">
+            Lanthimos builds a Frankenstein's monster of cinematic influences — Gilliam,
+            Kubrick, Ophüls — and turns it into a wild feminist fable. Emma Stone is
+            extraordinary. The fish-eye lens will make you seasick in the best way.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★</span>
+            <span class="score">8.3</span>
+            <span class="card-date">Dec 8, 2023</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-header">
+      <h2>Older Picks</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-accent a-indigo"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Drama</span>
+            <span class="genre-tag">Music</span>
+          </div>
+          <div class="card-title">Tár</div>
+          <div class="card-director">Dir. Todd Field · 2022</div>
+          <p class="card-excerpt">
+            Cate Blanchett is simply operating on a different plane. A portrait of genius,
+            abuse, and accountability that refuses any easy verdict — Field trusts the
+            audience to sit with the discomfort.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★★</span>
+            <span class="score">9.4</span>
+            <span class="card-date">Oct 7, 2022</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent a-olive"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">War</span>
+            <span class="genre-tag">Drama</span>
+          </div>
+          <div class="card-title">All Quiet on the Western Front</div>
+          <div class="card-director">Dir. Edward Berger · 2022</div>
+          <p class="card-excerpt">
+            Relentlessly bleak and technically masterful. The German-language adaptation
+            strips the novel down to its core horror: young men destroyed for centimetres
+            of mud. One of the best anti-war films ever made.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★½</span>
+            <span class="score">8.6</span>
+            <span class="card-date">Oct 28, 2022</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent a-rust"></div>
+        <div class="card-body">
+          <div class="card-genres">
+            <span class="genre-tag">Comedy</span>
+            <span class="genre-tag">Drama</span>
+          </div>
+          <div class="card-title">The Holdovers</div>
+          <div class="card-director">Dir. Alexander Payne · 2023</div>
+          <p class="card-excerpt">
+            A warm, shaggy, old-school dramedy that earns every one of its emotional beats.
+            Paul Giamatti reminds everyone exactly how good he is, and Da'Vine Joy Randolph
+            delivers the supporting performance of the year.
+          </p>
+          <div class="card-footer">
+            <span class="stars">★★★★</span>
+            <span class="score">8.1</span>
+            <span class="card-date">Nov 10, 2023</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer>
+    Reel Talk &mdash; Honest takes on cinema &bull; All opinions are our own
+  </footer>
+
+</body>
+</html>
